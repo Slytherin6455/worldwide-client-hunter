@@ -3,6 +3,7 @@
 score fast-hiring fit for SEO/content/WordPress/guest posts, output ready pitches.
 Sources: Remotive, Arbeitnow, Hacker News Algolia. No keys, no scraping, no spam."""
 import argparse, json, re, urllib.request, datetime
+from advanced import enrich
 KEYWORDS=["seo","content writer","wordpress","guest post","link building","copywriter","web developer","digital marketing","social media","shopify","ecommerce","local seo","google business","chatbot","website","blog writer","email marketing","ppc","google ads","video editor","graphic designer","virtual assistant","customer support","data entry","lead generation"]
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":"worldwide-client-hunter/1.0"})
@@ -65,7 +66,7 @@ def dedupe(leads):
     for l in leads:
         key=(l.get("company","").lower(),l.get("title","").lower()[:60])
         if key in seen: continue
-        seen.add(key); l["why"]=explain(l); l["next_action"]="pitch today" if l["score"]>=40 else "review then pitch"; out.append(l)
+        seen.add(key); enrich(l,l.get("description","")); l["why"]=explain(l); l["next_action"]="pitch today" if l["score"]>=40 else "review then pitch"; out.append(l)
     return out
 
 if __name__=="__main__":
