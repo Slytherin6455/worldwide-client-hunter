@@ -3,7 +3,7 @@
 score fast-hiring fit for SEO/content/WordPress/guest posts, output ready pitches.
 Sources: Remotive, Arbeitnow, Hacker News Algolia. No keys, no scraping, no spam."""
 import argparse, json, re, urllib.request, datetime
-KEYWORDS=["seo","content writer","wordpress","guest post","link building","copywriter","web developer","digital marketing","social media"]
+KEYWORDS=["seo","content writer","wordpress","guest post","link building","copywriter","web developer","digital marketing","social media","shopify","ecommerce","local seo","google business","chatbot","website","blog writer","email marketing","ppc","google ads","video editor","graphic designer","virtual assistant","customer support","data entry","lead generation"]
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":"worldwide-client-hunter/1.0"})
     with urllib.request.urlopen(req,timeout=20) as r: return json.load(r)
@@ -18,7 +18,7 @@ def score(title,body=""):
     return len(title_hits)*30+len(hits)*5+(20 if urgent else 0),hits,urgent
 def pitch(title,company):
     return (f"Hi {company or 'team'}, saw your need: {title}. Options first: SEO audit $25, content $20, "
-            f"guest post $25-35 (any 5 for $100), website $200, or any suitable task from $5+. "
+            f"guest post $25-35 (any 5 for $100), website $200, chatbot $150, or any suitable task from $5+. "
             f"Share the priority task + target URL and I start today.")
 def hunt(limit=20):
     out=[]
@@ -39,6 +39,16 @@ def hunt(limit=20):
             s,h,u=score(text[:120],text)
             if s: out.append({"source":"HackerNews","title":text[:120],"company":hit.get("author"),"country":"worldwide","url":f"https://news.ycombinator.com/item?id={hit.get('objectID')}","score":s,"keywords":h,"urgent":u,"pitch":pitch("your posted need",hit.get("author"))})
     except Exception as e: out.append({"source":"HackerNews","error":str(e)})
+    try:
+        for j in get("https://jobicy.com/api/v2/remote-jobs?count=50").get("jobs",[]):
+            s,h,u=score(j.get("jobTitle",""),re.sub("<[^>]+>"," ",j.get("jobDescription","")))
+            if s: out.append({"source":"Jobicy","title":j["jobTitle"],"company":j.get("companyName"),"country":j.get("jobGeo"),"url":j.get("url"),"score":s,"keywords":h,"urgent":u,"pitch":pitch(j["jobTitle"],j.get("companyName"))})
+    except Exception as e: out.append({"source":"Jobicy","error":str(e)})
+    try:
+        for j in get("https://remoteok.com/api")[1:]:
+            s,h,u=score(j.get("position",""),re.sub("<[^>]+>"," ",j.get("description","")))
+            if s: out.append({"source":"RemoteOK","title":j["position"],"company":j.get("company"),"country":j.get("location"),"url":j.get("url"),"score":s,"keywords":h,"urgent":u,"pitch":pitch(j["position"],j.get("company"))})
+    except Exception as e: out.append({"source":"RemoteOK","error":str(e)})
     good=[x for x in out if "score" in x]
     return {"generated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"count":len(good),
             "leads":sorted(good,key=lambda x:-x["score"])[:limit],"errors":[x for x in out if "error" in x]}
