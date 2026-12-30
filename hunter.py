@@ -51,7 +51,23 @@ def hunt(limit=20):
     except Exception as e: out.append({"source":"RemoteOK","error":str(e)})
     good=[x for x in out if "score" in x]
     return {"generated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"count":len(good),
-            "leads":sorted(good,key=lambda x:-x["score"])[:limit],"errors":[x for x in out if "error" in x]}
+            "leads":dedupe(sorted(good,key=lambda x:-x["score"]))[:limit],"errors":[x for x in out if "error" in x]}
+
+# --- Unique layer: explainable score, dedupe, action plan ---
+def explain(lead):
+    reasons=[]
+    if lead.get("urgent"): reasons.append("urgent wording")
+    if lead.get("keywords"): reasons.append("service match: "+", ".join(lead["keywords"][:3]))
+    if str(lead.get("country","")).lower() in ("worldwide","remote",""): reasons.append("worldwide/remote eligible")
+    return reasons or ["title match"]
+def dedupe(leads):
+    seen=set(); out=[]
+    for l in leads:
+        key=(l.get("company","").lower(),l.get("title","").lower()[:60])
+        if key in seen: continue
+        seen.add(key); l["why"]=explain(l); l["next_action"]="pitch today" if l["score"]>=40 else "review then pitch"; out.append(l)
+    return out
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); ap.add_argument("--limit",type=int,default=20); a=ap.parse_args()
     print(json.dumps(hunt(a.limit),indent=2))
