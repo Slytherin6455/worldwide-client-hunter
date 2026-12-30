@@ -1,6 +1,11 @@
 # Worldwide Client Hunter
-Problem: freelancers pitch resellers on one platform and get no replies. Buyers post needs worldwide, scattered across job boards and communities.
-Solution: pull live signals from public APIs (Remotive, Arbeitnow, Hacker News), score fast-hiring fit for SEO/content/WordPress/guest-post work, and output a ready options-first pitch per lead. No keys, no scraping, no mass spam — review each lead and pitch personally.
+Advanced outbound client-hunting tool for freelancers/agencies, in the class of AI sales tools like Sellbird — but open-source, MIT, no keys, no spam.
+## Pipeline
+Discover (Remotive, Arbeitnow, Jobicy, RemoteOK, Hacker News) → Score (title-weighted, urgency, service match) → Enrich (eligibility blockers, salary hint, contact emails) → Explain (why this lead) → Sequence (3-touch options-first outreach) → Dashboard (HTML) → Follow-up (3/7/14 days)
+## Run
 ```bash
-python3 hunter.py --limit 20
+python3 hunter.py --limit 20 > leads.json
+python3 dashboard.py leads.json dashboard.html
 ```
+Config: `config.example.json` — services, pricing, min score, countries.
+License: MIT
